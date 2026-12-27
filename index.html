@@ -32,7 +32,7 @@ input:focus-visible+*,button:focus-visible,label:focus-within{outline:3px solid 
 <h1>Measure furniture from one photo</h1>
 <ol><li>Lay a totem flat on the desk: the orange 10 × 10 cm card, or the black 9 × 5.5 cm business card.</li><li>Take a photo from above one corner, with the whole desktop in view and the card as large as you can.</li><li>Check the outline. Drag a corner if it is off.</li></ol>
 </section></main>
-<section id="panel"><div id="dims" hidden aria-live="polite"></div><p id="msg">Use the camera at normal 1× zoom, and do not crop the photo. Version 0.3</p>
+<section id="panel"><div id="dims" hidden aria-live="polite"></div><p id="msg">Use the camera at normal 1× zoom, and do not crop the photo. Version 0.4</p>
 <div class="row"><button id="use" class="primary" hidden>Use these corners</button><button id="type" hidden>Card: 10 × 10 cm</button><button id="height" hidden>Add height</button><button id="save" hidden>Save picture</button>
 <label class="btn primary" id="lcam"><input type="file" id="cam" accept="image/*" capture="environment"><span>Take photo</span></label>
 <label class="btn" id="lpick"><input type="file" id="pick" accept="image/*"><span>Choose photo</span></label></div></section>
@@ -128,16 +128,16 @@ const Totem = (() => {
     }
     return { width: w, height: h, data: out, k };
   }
-  // Looks at two sizes: the small one averages out pencil streaks and noise.
-  // cam = { f, cx, cy } in photo pixels: a rough camera, used to reject black-and-white shapes with impossible proportions
-  function find(img, cam) {
-    let best = null;
-    for (const side of [1600, 800]) {
-      const r = scan(img, side, cam);
-      if (r && (!best || r.rank > best.rank + 0.03)) best = r;
-      if (best && best.score > (best.type.id === 'card' ? 0.9 : 0.96)) break;
+  // Finds the card and fits it exactly. Looks at two sizes: the small one averages out pencil streaks and noise.
+  // cam = { f, cx, cy } in photo pixels: a rough camera, used to reject shapes with impossible proportions.
+  // sub = optional { img, x, y }: search only this cut-out of the photo; accept = optional test on the fitted corners.
+  function locate(img, cam, sub, accept) {
+    const at = sub || { img, x: 0, y: 0 }, c = cam && { f: cam.f, cx: cam.cx - at.x, cy: cam.cy - at.y };
+    for (const side of [1600, 800]) for (const r of scan(at.img, side, c)) {
+      const fit = refine(img, r.quad.map(q => [q[0] + at.x, q[1] + at.y]), r.type);
+      if (fit && shapeError(fit.corners, fit.type, cam) < (r.type === TYPES.square ? 1.05 : 0.6) && (!accept || accept(fit.corners))) return fit;
     }
-    return best;
+    return null;
   }
   function shapeError(quad, type, cam) { // 0 = exactly how a flat card of this shape would look; grows as proportions or right angles go wrong
     if (!cam) return 0;
@@ -161,11 +161,24 @@ const Totem = (() => {
     }
     const isOrange = (r, g, b) => { const u = 60 * (g - b) / (r - b || 1); return r - b > 0.3 * r && r > 50 && u > -2 && u < 46; };
     let best = null;
-    const passes = [];
+    const passes = [], found = [];
     for (const t of [215, 190, 165, 140, 115, 90]) passes.push([sat, t]);
     for (const t of [175, 150, 130, 112, 96, 80, 65]) passes.push([chroma, t]);
     for (const t of [205, 180, 155, 130, 105, 80]) passes.push([white, t]);
     for (const t of [220, 200, 180, 160, 135, 110]) passes.push([dark, t]);
+    for (const t of [193, 168]) passes.push([white, t]);
+    // brighter or darker than the surroundings: works under uneven light, where no single level fits the whole card
+    const sum = new Float64Array((w + 1) * (h + 1)), lumAt = new Float32Array(N);
+    for (let y = 0; y < h; y++) { let row = 0; for (let x = 0; x < w; x++) { const o = (y * w + x) * 4, v = 0.3 * d[o] + 0.59 * d[o + 1] + 0.11 * d[o + 2]; lumAt[y * w + x] = v; row += v; sum[(y + 1) * (w + 1) + x + 1] = sum[y * (w + 1) + x + 1] + row; } }
+    for (const part of [0.05, 0.11, 0.22]) {
+      const R = Math.round(part * Math.max(w, h) / 2), up = new Uint8Array(N), low = new Uint8Array(N);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const x0 = Math.max(0, x - R), x1 = Math.min(w, x + R + 1), y0 = Math.max(0, y - R), y1 = Math.min(h, y + R + 1), W = w + 1;
+        const v = lumAt[y * w + x] / ((sum[y1 * W + x1] - sum[y0 * W + x1] - sum[y1 * W + x0] + sum[y0 * W + x0]) / ((x1 - x0) * (y1 - y0)) + 1);
+        const i = y * w + x; up[i] = Math.min(255, Math.max(0, (v - 1) * 200 + 100)); low[i] = 200 - Math.min(200, up[i]);
+      }
+      passes.push([up, 103], [up, 112], [low, 103], [low, 112], [low, 125]);
+    }
     for (const [map, th] of passes) {
       const seen = new Uint8Array(N), comps = [], stack = new Int32Array(N);
       for (let i = 0; i < N; i++) {
@@ -204,35 +217,46 @@ const Totem = (() => {
         if (ar < 120) continue;
         const H = homography(TYPES.square.SQ, q);
         if (!H) continue;
-        const col = [[0, 0, 0], [0, 0, 0]], val = [[], []], lum = [[], []];
+        const col = [[0, 0, 0], [0, 0, 0]], val = [[], []], lum = [[], []], tri = [[], [], [], []];
         for (let a = -4.6; a < 5; a += 0.4) for (let b = -4.6; b < 5; b += 0.4) {
           if (Math.abs(Math.abs(a) - Math.abs(b)) < 0.7) continue;
           const [x, y] = apply(H, a, b), at = (Math.round(y) * w + Math.round(x)) * 4, pair = Math.abs(b) > Math.abs(a) ? 0 : 1;
           for (let c = 0; c < 3; c++) col[pair][c] += d[at + c];
           val[pair].push((d[at] - d[at + 2]) / Math.max(40, d[at], d[at + 2]));
-          lum[pair].push(0.3 * d[at] + 0.59 * d[at + 1] + 0.11 * d[at + 2]);
+          const Y = 0.3 * d[at] + 0.59 * d[at + 1] + 0.11 * d[at + 2]; lum[pair].push(Y); tri[pair ? (a < 0 ? 2 : 3) : (b < 0 ? 0 : 1)].push(Y);
         }
         // whatever map proposed the outline, judge it by colour: one pair orange, the other clearly not
         const avg = v => v.reduce((x, y) => x + y, 0) / v.length, all = val[0].length + val[1].length;
-        const split = (v, hi) => { const cut = (avg(v[0]) + avg(v[1])) / 2; return (v[hi].filter(x => x > cut).length + v[1 - hi].filter(x => x < cut).length) / all; };
         const m = col.map((c, i) => c.map(v => v / val[i].length)), mean = val.map(avg), L = lum.map(avg);
         let io = mean[0] > mean[1] ? 0 : 1, type = null, sc = 0;
-        if (isOrange(...m[io]) && mean[io] - mean[1 - io] >= 0.3) { sc = split(val, io); if (sc >= 0.88) type = TYPES.square; }
-        else if (Math.max(...L) > 60 && Math.min(...L) < 0.55 * Math.max(...L)) {
-          io = L[0] < L[1] ? 0 : 1; sc = split(lum, 1 - io);
-          if (sc >= 0.84 && Math.max(...m[io]) - Math.min(...m[io]) < 40) type = TYPES.card;
+        if (isOrange(...m[io]) && mean[io] - mean[1 - io] >= 0.3) {
+          const cut = (mean[0] + mean[1]) / 2; sc = (val[io].filter(v => v > cut).length + val[1 - io].filter(v => v < cut).length) / all;
+          if (sc >= 0.88) type = TYPES.square;
+        } else if (Math.max(...L) > 60 && Math.min(...L) < 0.62 * Math.max(...L)) {
+          // compare each black triangle with the white ones by itself: a lamp can turn one of them grey
+          io = L[0] < L[1] ? 0 : 1;
+          const T = tri.map(avg), w = L[1 - io], dk = io ? [T[2], T[3]] : [T[0], T[1]], wh = io ? [0, 1] : [2, 3], di = io ? [2, 3] : [0, 1], hard = Math.max(...dk);
+          if (hard < 0.87 * w && Math.min(T[wh[0]], T[wh[1]]) > 0.6 * Math.max(T[wh[0]], T[wh[1]])) {
+            let ok = 0; for (const i of di) { const cut = (T[i] + w) / 2; ok += tri[i].filter(v => v < cut).length; }
+            const cut = (hard + w) / 2; for (const i of wh) ok += tri[i].filter(v => v > cut).length;
+            sc = ok / all; if (sc >= 0.84 && Math.max(...m[io]) - Math.min(...m[io]) < 40) type = TYPES.card;
+          }
         }
         if (!type) continue;
         if (io) q = [q[1], q[2], q[3], q[0]];
         if (type === TYPES.card && shapeError(q.map(([x, y]) => [(x + 0.5) * s.k - 0.5, (y + 0.5) * s.k - 0.5]), type, cam) > 1.5) continue; // rough: these corners are only good to a few pixels
         const rank = sc + 0.02 * Math.log(ar) + (type === TYPES.square ? 0.2 : 0); // the orange square wins if both are in view
-        if (!best || rank > best.rank) best = { rank, score: sc, quad: q, type };
+        found.push({ rank, score: sc, quad: q, type }); if (!best || rank > best.rank) best = found[found.length - 1];
       }
       if (best && best.type === TYPES.square && best.score > 0.98) break;
     }
-    if (!best) return null;
-    const quad = best.quad.map(([x, y]) => [(x + 0.5) * s.k - 0.5, (y + 0.5) * s.k - 0.5]);
-    return { quad, score: best.score, rank: best.rank, type: best.type };
+    // best first, without near-duplicates
+    const out = [];
+    for (const c of found.sort((a, b) => b.rank - a.rank)) {
+      if (out.length === 8) break;
+      if (!out.some(o => o.type === c.type && Math.max(...o.quad.map(p => Math.min(...c.quad.map(q => Math.hypot(p[0] - q[0], p[1] - q[1]))))) < 1.5)) out.push(c);
+    }
+    return out.map(c => ({ ...c, quad: c.quad.map(([x, y]) => [(x + 0.5) * s.k - 0.5, (y + 0.5) * s.k - 0.5]) }));
   }
 
   // ---------- step 2: sub-pixel fit to the full-resolution photo ----------
@@ -284,7 +308,7 @@ const Totem = (() => {
       const R = Math.max(2.5, side * (it < 3 ? 0.07 : it < 6 ? 0.04 : 0.02)), rows = [], res = [];
       for (const m of pts) {
         if (m[5] && it < 6) continue; // use the cut edge only once the fit is close
-        const [a, nx, ny] = normal(p, m), r = m[5] ? edgeAt(Y, a[0], a[1], nx, ny, R, 20, false, st) : edgeAt(S, a[0], a[1], nx, ny, R, 7, true, st);
+        const [a, nx, ny] = normal(p, m), r = m[5] ? edgeAt(Y, a[0], a[1], nx, ny, R, 20, false, st) : edgeAt(S, a[0], a[1], nx, ny, R, 7, !(black && m[2] === 0 && it >= 6), st); // under a lamp, black can be brighter than the surface
         if (r === null) continue;
         const J = p.map((v, k) => { const e = 1e-6 * Math.max(1e-3, Math.abs(v)), q = p.slice(); q[k] += e; const b = place(q, m); return (nx * (b[0] - a[0]) + ny * (b[1] - a[1])) / e; });
         rows.push(J); res.push(r);
@@ -306,7 +330,7 @@ const Totem = (() => {
     SQ.forEach((c, i) => [0, 1].forEach(a => J.push(p.slice(0, 8).map((v, k) => { const e = 1e-5 * Math.max(1e-3, Math.abs(v)), q = H.slice(); q[k] += e; return (apply(q, ...c)[a] - corners[i][a]) / e; }))));
     const C = J.map((r, i) => J.map((s, j) => { let t = i === j ? 0.08 ** 2 + (0.003 * side) ** 2 : 0; for (let a = 0; a < 8; a++) for (let b = 0; b < 8; b++) t += r[a] * cov[a][b] * s[b]; return t; }));
     const moved = Math.max(...corners.map((c, i) => Math.hypot(c[0] - quad[i][0], c[1] - quad[i][1])));
-    if (moved > 0.3 * side || rms > Math.max(1.5, 0.03 * side)) return null;
+    if (moved > 0.3 * side || rms > Math.max(1.5, 0.015 * side)) return null;
     return { H, corners, cov: C, rms, side, type };
   }
 
@@ -384,7 +408,7 @@ const Totem = (() => {
     const cam = camera(s.p, cx, cy), e = i => 1.96 * Math.sqrt(Math.max(0, C[i][i])), infl = Math.max(1, misfit);
     const W = Math.exp(s.p[10]), D = Math.exp(s.p[11]), rp = rectPts(s.p.slice(7, 12));
     return { width: W, depth: D, widthErr: W * e(10) * infl, depthErr: D * e(11) * infl, height: legCorner >= 0 ? s.p[12] : null, heightErr: legCorner >= 0 ? e(12) * infl : null,
-      legCorner, misfit, f: Math.exp(s.p[6]), distance: Math.hypot(s.p[3], s.p[4], s.p[5]), rect: rp.map(c => cam(c[0], c[1], 0)), project: cam, rectModel: rp };
+      legCorner, misfit, off: Math.max(...rp.map((c, i) => { const a = cam(c[0], c[1], 0); return Math.hypot(a[0] - q[i][0], a[1] - q[i][1]); })) / Math.sqrt(Math.abs(area(q))), f: Math.exp(s.p[6]), distance: Math.hypot(s.p[3], s.p[4], s.p[5]), rect: rp.map(c => cam(c[0], c[1], 0)), project: cam, rectModel: rp };
   }
 
   // smallest-growth outer quad: drop the least important side and extend its neighbours, so rounded corners become sharp
@@ -496,12 +520,24 @@ const Totem = (() => {
     }
     return null;
   }
+  /* which card lies inside corners marked by hand? Decided by colour, so nobody has to say it. */
+  function identify(img, quad) {
+    const H = homography(TYPES.square.SQ, quad), S = [0, 1, 2].map(c => sampler(img, (d, o) => d[o + c])), o = [[], []], l = [[], []];
+    for (let a = -4.4; a < 4.5; a += 0.4) for (let b = -4.4; b < 4.5; b += 0.4) {
+      if (Math.abs(Math.abs(a) - Math.abs(b)) < 1) continue;
+      const [x, y] = apply(H, a, b), [r, g, u] = S.map(f => f(x, y)), i = Math.abs(b) > Math.abs(a) ? 0 : 1; if (Number.isNaN(r)) continue;
+      o[i].push((r - u) / Math.max(40, r, u)); l[i].push(r + g + u);
+    }
+    const avg = v => v.reduce((x, y) => x + y, 0) / (v.length || 1), O = o.map(avg), L = l.map(avg), square = Math.abs(O[0] - O[1]) > 0.25;
+    const turn = square ? O[1] > O[0] : L[1] < L[0];
+    return { type: square ? TYPES.square : TYPES.card, quad: turn ? [quad[1], quad[2], quad[3], quad[0]] : quad };
+  }
   /* a totem marked by hand: corners clockwise, sigma = how exactly they were placed, in pixels */
   function byHand(corners, sigma, type) {
     const { SQ } = type;
     return { H: homography(SQ, corners), corners, cov: corners.concat(corners).map((_, i) => corners.concat(corners).map((_, j) => i === j ? sigma * sigma : 0)), rms: sigma, side: Math.sqrt(Math.abs(area(corners))), type };
   }
-  return { TYPES, shapeError, byHand, find, refine, measure, suggest, exifFocal35, area, apply };
+  return { TYPES, shapeError, byHand, identify, locate, refine, measure, suggest, exifFocal35, area, apply };
 })();
 
 </script>
@@ -525,11 +561,11 @@ async function load(file) {
   const img = g.getImageData(0, 0, c.width, c.height), diag = Math.hypot(c.width, c.height);
   st = { pic: c, f: diag * (f35 || 26) / 43.267, fSigma: f35 ? 0.04 : 0.25, f35, foot: null, res: null, corners: null, fit: null };
   fitView(); draw(); await pause();
-  const found = Totem.find(img, lens()); st.fit = found && Totem.refine(img, found.quad, found.type);
+  st.fit = Totem.locate(img, lens());
   if (st.fit) await outline(img); else askTap();
 }
-const lens = (x = 0, y = 0) => ({ f: st.f, cx: st.pic.width / 2 - x, cy: st.pic.height / 2 - y });
-const cardName = t => t.id === 'card' ? 'Business card' : 'Orange totem';
+const lens = () => ({ f: st.f, cx: st.pic.width / 2, cy: st.pic.height / 2 });
+const cardName = t => t.id === 'card' ? 'Business card (9 × 5.5 cm)' : 'Orange totem (10 × 10 cm)';
 function askTap() {
   st.mode = 'tap'; st.card = null; $('use').hidden = true;
   say('The totem was not found automatically. Tap the middle of the card in the photo.', true); draw();
@@ -538,29 +574,35 @@ const pixels = () => st.pic.getContext('2d').getImageData(0, 0, st.pic.width, st
 async function tapped(p) {
   st.mode = null; say('Looking closely there…'); await pause();
   const g = st.pic.getContext('2d'), W = st.pic.width, H = st.pic.height, big = Math.max(W, H);
-  for (const k of [0.12, 0.2, 0.35]) {
+  const img = pixels(), holds = q => { const xs = q.map(c => c[0]), ys = q.map(c => c[1]); return p[0] > Math.min(...xs) && p[0] < Math.max(...xs) && p[1] > Math.min(...ys) && p[1] < Math.max(...ys); };
+  for (const k of [0.12, 0.2, 0.35, 0.6]) {
     const n = Math.round(big * k), x = Math.max(0, Math.round(p[0] - n / 2)), y = Math.max(0, Math.round(p[1] - n / 2));
     if (x >= W - 1 || y >= H - 1) break;
-    const crop = g.getImageData(x, y, Math.min(n, W - x), Math.min(n, H - y)), f = Totem.find(crop, lens(x, y)); if (!f) continue;
-    const q = f.quad.map(c => [c[0] + x, c[1] + y]), xs = q.map(c => c[0]), ys = q.map(c => c[1]);
-    if (p[0] < Math.min(...xs) || p[0] > Math.max(...xs) || p[1] < Math.min(...ys) || p[1] > Math.max(...ys)) continue;
-    const img = pixels(); st.fit = Totem.refine(img, q, f.type); if (st.fit) { await outline(img); return; }
+    st.fit = Totem.locate(img, lens(), { img: g.getImageData(x, y, Math.min(n, W - x), Math.min(n, H - y)), x, y }, holds);
+    if (st.fit) { await outline(img); return; }
   }
   // bring the card close, so that the corners are easy to hit
   const b = cv.getBoundingClientRect(); view.s = Math.min(b.width, b.height) / (0.16 * big); view.x = b.width / 2 - p[0] * view.s; view.y = b.height / 2 - p[1] * view.s;
   const r = b.width / 5 / view.s; st.mode = 'card'; st.card = [[-r, -r], [r, -r], [r, r], [-r, r]].map(d => [p[0] + d[0], p[1] + d[1]]);
-  st.type = 'square'; $('type').textContent = 'Card: 10 × 10 cm'; $('use').hidden = $('type').hidden = false; say('Drag the four circles onto the corners of the card.', true); draw();
+  $('use').hidden = false; say('Drag the four circles onto the corners of the card.', true); draw();
 }
-$('type').onclick = () => { st.type = st.type === 'square' ? 'card' : 'square'; $('type').textContent = st.type === 'square' ? 'Card: 10 × 10 cm' : 'Card: 9 × 5.5 cm'; };
+// after marking by hand, the card type can be corrected if it was recognised wrongly
+$('type').onclick = async () => {
+  const t = st.fit.type.id === 'card' ? 'square' : 'card', c = st.marked, turned = [c[1], c[2], c[3], c[0]], type = Totem.TYPES[t];
+  st.fit = Totem.byHand(Totem.shapeError(c, type, lens()) <= Totem.shapeError(turned, type, lens()) ? c : turned, st.markSigma, type); nameType(); update();
+};
+const nameType = () => { $('type').textContent = st.fit.type.id === 'card' ? 'Card is 10 × 10 cm' : 'Card is 9 × 5.5 cm'; $('type').hidden = false; };
 $('use').onclick = async () => {
   if (Totem.area(st.card) <= 0) { say('The four corners cross each other. Drag them back into order.', true); return; }
-  const c = st.card, img = pixels(), turned = [c[1], c[2], c[3], c[0]], type = Totem.TYPES[st.type];
-  // the black triangles tell which sides are short; without them, use the way round that perspective allows
-  st.fit = Totem.refine(img, c, type) || Totem.refine(img, turned, type) || Totem.byHand(Totem.shapeError(c, type, lens()) <= Totem.shapeError(turned, type, lens()) ? c : turned, Math.hypot(st.pic.width / 1500, 1 / view.s), type);
-  st.mode = st.card = null; $('use').hidden = $('type').hidden = true; loupe = null; fitView(); await outline(img);
+  const c = st.card, img = pixels(), id = Totem.identify(img, c);
+  st.marked = c; st.markSigma = Math.hypot(st.pic.width / 1500, 1 / view.s);
+  st.fit = Totem.refine(img, id.quad, id.type);
+  if (st.fit && Totem.shapeError(st.fit.corners, id.type, lens()) > 0.6) st.fit = null;
+  st.fit = st.fit || Totem.byHand(id.quad, st.markSigma, id.type);
+  st.mode = st.card = null; $('use').hidden = true; loupe = null; fitView(); await outline(img); nameType();
 };
 async function outline(img) {
-  const fits = q => { const r = Totem.measure({ width: st.pic.width, height: st.pic.height, fit: st.fit, corners: q, foot: null, f: st.f, fSigma: st.fSigma, tapSigma: 3 * st.pic.width / 1600 }); return r && r.misfit < 2.5 && Math.min(r.width, r.depth) > 15; };
+  const fits = q => { const r = Totem.measure({ width: st.pic.width, height: st.pic.height, fit: st.fit, corners: q, foot: null, f: st.f, fSigma: st.fSigma, tapSigma: 3 * st.pic.width / 1600 }); return r && r.off < 0.02 && r.misfit < 6 && Math.min(r.width, r.depth) > 7 && r.width * r.depth > 2.2 * 4 * st.fit.type.hx * st.fit.type.hy; };
   const guess = Totem.suggest(img, st.fit, fits); st.auto = !!guess;
   st.corners = guess || defaultQuad(); st.touched = new Set(); $('height').textContent = 'Add height';
   update();
@@ -582,7 +624,7 @@ function update() {
   const L = r.width >= r.depth;
   $('dims').innerHTML = cell('Length', L ? r.width : r.depth, L ? r.widthErr : r.depthErr) + cell('Width', L ? r.depth : r.width, L ? r.depthErr : r.widthErr) + (r.height ? cell('Height', r.height, r.heightErr) : '');
   if (!ready) say(st.touched.size ? `${st.touched.size} of 4 corners placed. The sizes appear when all four are on the desktop.` : cardName(st.fit.type) + ' found, but the desk edges were not clear. Drag the four circles onto the corners of the desktop.', !st.touched.size);
-  else if (r.misfit > 3) say('These corners do not fit a rectangle, so the numbers are unreliable. Check each corner.', true);
+  else if (r.off > 0.03) say('These corners do not fit a rectangle, so the numbers are unreliable. Check each corner.', true);
   else if (st.fit.side < 60) say('The totem is small in this photo. Move closer or use a higher resolution for a better result.', true);
   else if (st.foot) say(r.height && r.heightErr > 0.08 * r.height ? 'Drag the lower end of the dashed line onto the floor, straight below the corner. For a tighter height, take the photo from lower down.' : 'Drag the lower end of the dashed line onto the floor, straight below the corner.');
   else say(cardName(st.fit.type) + ' found. Pinch to zoom, and drag any corner that is off. If a corner is rounded, put the circle where the two straight edges would meet.');
