@@ -10,3 +10,7 @@
 /* Show the complete artwork; use quiet slate-navy fill outside its ratio. */
 .home-page .hero{background:linear-gradient(180deg,#101c29 0%,#1b2938 62%,#101c29 100%)}.home-page .hero-image img{object-fit:contain;object-position:center center}
 @media(max-width:700px){.home-page .hero-image img{object-position:center top}}
+
+/* Approved 3:1 panorama: size the desktop hero from the artwork ratio. */
+@media(min-width:701px){.home-page .hero{height:auto;min-height:0;max-height:none;aspect-ratio:3 / 1;background:#101c29}.home-page .hero-image img{object-fit:contain;object-position:center}.home-page .hero-copy{padding:24px 3% 38px max(5%,calc((100vw - 1280px)/2));width:46%;max-width:780px}.home-page .hero h1{font-size:clamp(28px,2.7vw,44px);line-height:1.4;margin-bottom:14px}.home-page .hero-copy>p:not(.eyebrow){font-size:14px;line-height:1.8;margin-bottom:16px}.home-page .hero .eyebrow{font-size:10px;margin-bottom:12px}.home-page .hero-place{margin-top:17px}.home-page .hero-image figcaption{font-size:11px;bottom:10px}}
+@media(min-width:701px) and (max-width:1100px){.home-page .hero-copy>p:not(.eyebrow),.home-page .hero-place{display:none}.home-page .hero-copy{padding-top:16px;padding-bottom:30px}.home-page .hero h1{font-size:28px}.home-page .hero-actions .button{padding:7px 14px;font-size:12px}}
