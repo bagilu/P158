@@ -6,3 +6,7 @@
 
 /* Compact full-name wordmark: keep the emblem at its existing size. */
 .site-brand strong{font-size:20px;letter-spacing:1px}.site-brand small{font-size:9px;letter-spacing:1px}.site-brand>span{min-width:0}@media(max-width:1000px){.site-brand strong{font-size:18px}}@media(max-width:700px){.site-brand{flex:1;min-width:0}.site-brand strong{font-size:14px;letter-spacing:0;line-height:1.5}.site-brand small{font-size:7px;letter-spacing:.1px;line-height:1.5;max-width:190px}.site-tools{flex-shrink:0}.site-brand>span{max-width:190px}body[data-language=en] .site-brand strong{font-size:12px}}@media(max-width:380px){.site-brand strong{font-size:13px}}
+
+/* Show the complete artwork; use quiet slate-navy fill outside its ratio. */
+.home-page .hero{background:linear-gradient(180deg,#101c29 0%,#1b2938 62%,#101c29 100%)}.home-page .hero-image img{object-fit:contain;object-position:center center}
+@media(max-width:700px){.home-page .hero-image img{object-position:center top}}
