@@ -1,0 +1,461 @@
+[
+  {
+    "id": "atayal",
+    "name": "泰雅族",
+    "en": "Atayal",
+    "category": "起源故事",
+    "title": "裂石之間，生命展開",
+    "description": "以裂開的岩石與光線，轉譯祖先自石中誕生的起源敘事；藍色背景與紅色基線形成鮮明對比。",
+    "motifs": "岩石、裂隙、人物",
+    "other": "菱形織紋、大霸尖山",
+    "note": "不同社群的起源敘事可能有差異；此圖為本次設計的概括轉譯。",
+    "sources": [
+      {
+        "label": "原住民族委員會｜族群介紹",
+        "url": "https://www.cip.gov.tw/zh-tw/tribe/grid-list/8C87B4AF56B788EED0636733C6861689/info.html?cumid=8F19BF08AE220D65"
+      }
+    ],
+    "svg": "assets/svg/01-atayal.svg",
+    "png": "assets/png/01-atayal.png",
+    "colors": [
+      "#1F4E8C",
+      "#B3261E",
+      "#F2B92B",
+      "#17181A",
+      "#34373B"
+    ],
+    "status": "學生設計草案・待文化諮詢"
+  },
+  {
+    "id": "truku",
+    "name": "太魯閣族",
+    "en": "Truku",
+    "category": "織紋意象",
+    "title": "在菱形之中，看見守望",
+    "description": "以白底與紅、綠、黑菱形構圖，表達提案中的「祖靈之眼」意象；重複與對稱構成視覺節奏。",
+    "motifs": "菱形、祖靈之眼",
+    "other": "木琴、口簧琴、彩虹橋",
+    "note": "本圖的菱形排列與配色為設計提案，不宣稱是特定傳統織紋的精確重製。",
+    "sources": [
+      {
+        "label": "原住民族委員會｜族群介紹",
+        "url": "https://www.cip.gov.tw/zh-tw/tribe/grid-list/F0736660B8023670D0636733C6861689/info.html?cumid=8F19BF08AE220D65"
+      }
+    ],
+    "svg": "assets/svg/02-truku.svg",
+    "png": "assets/png/02-truku.png",
+    "colors": [
+      "#FFFFFF",
+      "#1B1B1B",
+      "#B4232A",
+      "#1E6B45"
+    ],
+    "status": "學生設計草案・待文化諮詢"
+  },
+  {
+    "id": "seediq",
+    "name": "賽德克族",
+    "en": "Seediq",
+    "category": "起源故事",
+    "title": "紅白之間，立起原鄉之石",
+    "description": "以紅色橫帶環繞白色留白，中央放置牡丹岩的幾何造型，連結提案中的起源地意象。",
+    "motifs": "牡丹岩、紅色橫帶",
+    "other": "服飾與編織",
+    "note": "牡丹岩為風格化想像，未依實景照片描繪；部分織紋涉及傳統智慧創作登記，仍待核對。",
+    "sources": [
+      {
+        "label": "原住民族委員會｜族群介紹",
+        "url": "https://www.cip.gov.tw/zh-tw/tribe/grid-list/F35F3EBC7CE2E1BCD0636733C6861689/info.html?cumid=8F19BF08AE220D65"
+      }
+    ],
+    "svg": "assets/svg/03-seediq.svg",
+    "png": "assets/png/03-seediq.png",
+    "colors": [
+      "#FAF8F3",
+      "#B51F24",
+      "#2A2B2E",
+      "#6A6D72",
+      "#4A4D52"
+    ],
+    "status": "學生設計草案・待文化諮詢"
+  },
+  {
+    "id": "saisiyat",
+    "name": "賽夏族",
+    "en": "Saisiyat",
+    "category": "祭儀與生活",
+    "title": "以形與聲，理解文化的界線",
+    "description": "以三角形臀鈴造型作為中心，配合白、紅、黑色構成；這是一件仍須文化諮詢的設計草案。",
+    "motifs": "三角形臀鈴",
+    "other": "月亮、星辰",
+    "note": "臀鈴與 paSta’ay 祭儀脈絡相關，適不適合用於旗幟須徵詢族人；雷神紋登記資訊待核對。",
+    "sources": [
+      {
+        "label": "原住民族委員會｜族群介紹",
+        "url": "https://www.cip.gov.tw/zh-tw/tribe/grid-list/8DF9561F4FCC6AF4D0636733C6861689/info.html?cumid=8F19BF08AE220D65"
+      }
+    ],
+    "svg": "assets/svg/04-saisiyat.svg",
+    "png": "assets/png/04-saisiyat.png",
+    "colors": [
+      "#FFFFFF",
+      "#1A1A1A",
+      "#B8242B"
+    ],
+    "status": "學生設計草案・待文化諮詢"
+  },
+  {
+    "id": "thao",
+    "name": "邵族",
+    "en": "Thao",
+    "category": "自然與行旅",
+    "title": "循著白鹿，走向湖畔",
+    "description": "白鹿躍過山水，將追鹿至日月潭的故事轉成簡潔畫面；深藍與湖藍襯托白色身影。",
+    "motifs": "白鹿、湖水、群山",
+    "other": "杵音",
+    "note": "本提案未採用祖靈籃及日月盾；故事版本與用語仍待社群確認。",
+    "sources": [
+      {
+        "label": "原住民族委員會｜族群介紹",
+        "url": "https://www.cip.gov.tw/zh-tw/tribe/grid-list/3343FD21497CA007D0636733C6861689/info.html?cumid=8F19BF08AE220D65"
+      }
+    ],
+    "svg": "assets/svg/05-thao.svg",
+    "png": "assets/png/05-thao.png",
+    "colors": [
+      "#14395B",
+      "#0D2740",
+      "#2F7FA6",
+      "#2E6A4F",
+      "#BFDCE6"
+    ],
+    "status": "學生設計草案・待文化諮詢"
+  },
+  {
+    "id": "bunun",
+    "name": "布農族",
+    "en": "Bunun",
+    "category": "起源故事",
+    "title": "日與月之間，留下聲音的線",
+    "description": "以半日半月、箭與八條橫線組合，連結射日敘事與八部合音的設計聯想。",
+    "motifs": "太陽、月亮、箭、八條線",
+    "other": "合音文化",
+    "note": "八條線是設計者的視覺比喻，不代表八部合音具有固定八聲部的音樂結構。",
+    "sources": [
+      {
+        "label": "原住民族委員會｜族群介紹",
+        "url": "https://www.cip.gov.tw/zh-tw/tribe/grid-list/F39C8394699DD2D6D0636733C6861689/info.html?cumid=8F19BF08AE220D65"
+      },
+      {
+        "label": "臺北市政府｜射日敘事參考 PDF",
+        "url": "https://www-ws.gov.taipei/001/Upload/439/relfile/21708/9302575/3fdff9d4-54cb-47d0-b096-910ad9e090c3.pdf"
+      }
+    ],
+    "svg": "assets/svg/06-bunun.svg",
+    "png": "assets/png/06-bunun.png",
+    "colors": [
+      "#14162B",
+      "#F2A81D",
+      "#E9ECF2",
+      "#CBD1DD",
+      "#C8322B"
+    ],
+    "status": "學生設計草案・待文化諮詢"
+  },
+  {
+    "id": "tsou",
+    "name": "鄒族",
+    "en": "Tsou",
+    "category": "起源故事",
+    "title": "一片葉，連起人與山",
+    "description": "白色楓葉懸於山形上方，將葉生人的起源敘事與玉山意象組合；紅底讓輪廓更鮮明。",
+    "motifs": "楓葉、山形",
+    "other": "玉山、kuba 會所、蘭花",
+    "note": "楓葉與山形為本次簡化圖像；會所與祭儀意涵須依社群脈絡理解。",
+    "sources": [
+      {
+        "label": "原住民族委員會｜族群介紹",
+        "url": "https://www.cip.gov.tw/zh-tw/tribe/grid-list/AE6EE12F5F284D59D0636733C6861689/info.html?cumid=8F19BF08AE220D65"
+      }
+    ],
+    "svg": "assets/svg/07-tsou.svg",
+    "png": "assets/png/07-tsou.png",
+    "colors": [
+      "#B71F26",
+      "#FFFFFF",
+      "#1D4E89",
+      "#161616"
+    ],
+    "status": "學生設計草案・待文化諮詢"
+  },
+  {
+    "id": "hlaalua",
+    "name": "拉阿魯哇族",
+    "en": "Hla’alua",
+    "category": "起源故事",
+    "title": "迎著日光，聽見雞啼",
+    "description": "以公雞剪影與金色日輪，轉譯公雞呼喚太陽的傳說意象；側邊色帶建立構圖節奏。",
+    "motifs": "公雞、太陽、色帶",
+    "other": "傳說敘事",
+    "note": "聖貝涉及祖靈信仰，本圖未採用；色帶數量與排列是設計決定，不作傳統象徵的定論。",
+    "sources": [
+      {
+        "label": "原住民族委員會｜族群介紹",
+        "url": "https://www.cip.gov.tw/zh-tw/tribe/grid-list/DE7E75BDD1F53F90D0636733C6861689/info.html?cumid=8F19BF08AE220D65"
+      }
+    ],
+    "svg": "assets/svg/08-hlaalua.svg",
+    "png": "assets/png/08-hlaalua.png",
+    "colors": [
+      "#B3202A",
+      "#F0B323",
+      "#1E7A46",
+      "#FFFFFF",
+      "#161616"
+    ],
+    "status": "學生設計草案・待文化諮詢"
+  },
+  {
+    "id": "kanakanavu",
+    "name": "卡那卡那富族",
+    "en": "Kanakanavu",
+    "category": "起源故事",
+    "title": "紅葉，成為人與家",
+    "description": "由左至右排列紅葉、房屋與人物，下方以河流串連，表達提案中紅葉化為人與住屋的敘事。",
+    "motifs": "紅葉、住屋、人物、河流",
+    "other": "小米",
+    "note": "葉形與住屋是風格化創作，並未依實景或特定傳統建築精確描繪。",
+    "sources": [
+      {
+        "label": "原住民族委員會｜族群介紹",
+        "url": "https://www.cip.gov.tw/zh-tw/tribe/grid-list/91A2A514F76BAEACD0636733C6861689/info.html?cumid=8F19BF08AE220D65"
+      }
+    ],
+    "svg": "assets/svg/09-kanakanavu.svg",
+    "png": "assets/png/09-kanakanavu.png",
+    "colors": [
+      "#F7F3EA",
+      "#B4232A",
+      "#1F4F86"
+    ],
+    "status": "學生設計草案・待文化諮詢"
+  },
+  {
+    "id": "rukai",
+    "name": "魯凱族",
+    "en": "Rukai",
+    "category": "自然與行旅",
+    "title": "讓百合，成為閱讀文化的起點",
+    "description": "黑底上的白色百合以對稱構圖展開，外緣色帶呼應提案對刺繡色彩的觀察。",
+    "motifs": "百合、色帶",
+    "other": "石板屋、雲豹",
+    "note": "佩戴百合有文化資格與社會規範，不能視為人人可自由佩戴的裝飾；本圖適用性待族人諮詢。",
+    "sources": [
+      {
+        "label": "原住民族委員會｜族群介紹",
+        "url": "https://www.cip.gov.tw/zh-tw/tribe/grid-list/409F703B4E592A82D0636733C6861689/info.html?cumid=8F19BF08AE220D65"
+      }
+    ],
+    "svg": "assets/svg/10-rukai.svg",
+    "png": "assets/png/10-rukai.png",
+    "colors": [
+      "#151515",
+      "#C3272B",
+      "#F0B62A",
+      "#23804A",
+      "#D9DED6"
+    ],
+    "status": "學生設計草案・待文化諮詢"
+  },
+  {
+    "id": "paiwan",
+    "name": "排灣族",
+    "en": "Paiwan",
+    "category": "起源故事",
+    "title": "陶壺與珠串，承載故事",
+    "description": "以陶壺置於金色圓形中央，上下串珠圍合畫面，連結提案中的祖源與琉璃珠意象。",
+    "motifs": "陶壺、圓形、珠串",
+    "other": "琉璃珠",
+    "note": "陶壺、圖紋及珠飾的權屬與使用脈絡須個別確認；人像、百步蛇等與家族及身分相關，不宜概括挪用。",
+    "sources": [
+      {
+        "label": "原住民族委員會｜族群介紹",
+        "url": "https://www.cip.gov.tw/zh-tw/tribe/grid-list/67E3CC5AE2F10A8BD0636733C6861689/info.html?cumid=8F19BF08AE220D65"
+      }
+    ],
+    "svg": "assets/svg/11-paiwan.svg",
+    "png": "assets/png/11-paiwan.png",
+    "colors": [
+      "#17120F",
+      "#EFA823",
+      "#A9502C",
+      "#8A3D20",
+      "#6E2E17"
+    ],
+    "status": "學生設計草案・待文化諮詢"
+  },
+  {
+    "id": "amis",
+    "name": "阿美族",
+    "en": "Amis",
+    "category": "祭儀與生活",
+    "title": "牽起手，讓節奏相連",
+    "description": "五位簡化人物手牽手，在紅色背景上形成律動，以下緣色帶呈現豐年祭舞蹈的設計聯想。",
+    "motifs": "牽手舞者、色帶",
+    "other": "情人袋、三石灶",
+    "note": "舞者與服飾是概念化圖像，不代表所有部落的祭儀、服裝或舞步。",
+    "sources": [
+      {
+        "label": "原住民族委員會｜族群介紹",
+        "url": "https://www.cip.gov.tw/zh-tw/tribe/grid-list/DBADF0287998968BD0636733C6861689/info.html?cumid=8F19BF08AE220D65"
+      }
+    ],
+    "svg": "assets/svg/12-amis.svg",
+    "png": "assets/png/12-amis.png",
+    "colors": [
+      "#C3232B",
+      "#FFFFFF",
+      "#1E7F4C",
+      "#1D5596",
+      "#151515"
+    ],
+    "status": "學生設計草案・待文化諮詢"
+  },
+  {
+    "id": "puyuma",
+    "name": "卑南族",
+    "en": "Puyuma",
+    "category": "祭儀與生活",
+    "title": "花環之中，遇見竹與石",
+    "description": "鮮明花環環抱竹與石，以提案中的兩種起源敘事交織出畫面；黃底呈現節慶氛圍。",
+    "motifs": "花環、竹、石",
+    "other": "起源敘事",
+    "note": "避免以純蕨類花環概括族群；上下菱形裝飾為設計者自創，並非傳統紋樣的認證版本。",
+    "sources": [
+      {
+        "label": "原住民族委員會｜族群介紹",
+        "url": "https://www.cip.gov.tw/zh-tw/tribe/grid-list/913F9B9D35D49AC3D0636733C6861689/info.html?cumid=8F19BF08AE220D65"
+      }
+    ],
+    "svg": "assets/svg/13-puyuma.svg",
+    "png": "assets/png/13-puyuma.png",
+    "colors": [
+      "#F2BC2E",
+      "#1A1A1A",
+      "#C4262E",
+      "#FFFFFF",
+      "#2E8B4F"
+    ],
+    "status": "學生設計草案・待文化諮詢"
+  },
+  {
+    "id": "kavalan",
+    "name": "噶瑪蘭族",
+    "en": "Kavalan",
+    "category": "自然與行旅",
+    "title": "以編織為底，航向海的記憶",
+    "description": "香蕉絲編織質感構成背景，舟船與浪紋描述航海，刺桐花為畫面添入紅色焦點。",
+    "motifs": "編織、船、海浪、刺桐花",
+    "other": "飛魚季",
+    "note": "舟船與編織底紋為風格化創作，未依文物或照片精確重製。",
+    "sources": [
+      {
+        "label": "原住民族委員會｜族群介紹",
+        "url": "https://www.cip.gov.tw/zh-tw/tribe/grid-list/7088C08FB51F3383D0636733C6861689/info.html?cumid=8F19BF08AE220D65"
+      }
+    ],
+    "svg": "assets/svg/14-kavalan.svg",
+    "png": "assets/png/14-kavalan.png",
+    "colors": [
+      "#E7D3A3",
+      "#DCC48C",
+      "#CDB276",
+      "#161616",
+      "#FFFFFF"
+    ],
+    "status": "學生設計草案・待文化諮詢"
+  },
+  {
+    "id": "sakizaya",
+    "name": "撒奇萊雅族",
+    "en": "Sakizaya",
+    "category": "歷史記憶",
+    "title": "在火與刺竹之間，記住歷史",
+    "description": "以火焰、刺竹與白色淚滴，回應提案所指的 1878 年歷史事件；深紅與綠色形成強烈對照。",
+    "motifs": "火、刺竹、淚滴",
+    "other": "金、暗紅、深綠、珍珠白",
+    "note": "涉及戰爭與創傷記憶，文字及圖像應徵詢族人；圖騰與洪水傳說的登記資訊待核對。",
+    "sources": [
+      {
+        "label": "原住民族委員會｜族群介紹",
+        "url": "https://www.cip.gov.tw/zh-tw/tribe/grid-list/588FAD20D4E16D65D0636733C6861689/info.html?cumid=8F19BF08AE220D65"
+      }
+    ],
+    "svg": "assets/svg/15-sakizaya.svg",
+    "png": "assets/png/15-sakizaya.png",
+    "colors": [
+      "#7A1420",
+      "#1C4A34",
+      "#0E2B1E",
+      "#D9A032",
+      "#F0C860"
+    ],
+    "status": "學生設計草案・待文化諮詢"
+  },
+  {
+    "id": "yami-tao",
+    "name": "雅美族／達悟族",
+    "en": "Yami / Tao",
+    "category": "自然與行旅",
+    "title": "飛魚越過，海浪的邊界",
+    "description": "黑翅飛魚懸於白色底面，紅黑三角形與線條構成海浪及框線，聚焦提案中的飛魚傳說。",
+    "motifs": "黑翅飛魚、浪形",
+    "other": "拼板舟",
+    "note": "本圖未採用船眼圖紋；飛魚文化具有季節、禁忌與社群脈絡，不能僅以裝飾理解。",
+    "sources": [
+      {
+        "label": "原住民族委員會｜族群介紹",
+        "url": "https://www.cip.gov.tw/zh-tw/tribe/grid-list/5839F78F6C869EE4D0636733C6861689/info.html?cumid=8F19BF08AE220D65"
+      }
+    ],
+    "svg": "assets/svg/16-yami-tao.svg",
+    "png": "assets/png/16-yami-tao.png",
+    "colors": [
+      "#FFFFFF",
+      "#161616",
+      "#C2242B"
+    ],
+    "status": "學生設計草案・待文化諮詢"
+  },
+  {
+    "id": "siraya",
+    "name": "西拉雅族",
+    "en": "Siraya",
+    "category": "祭儀與生活",
+    "title": "以花環與針線，開啟對話",
+    "description": "花環結合雞冠花、千日紅與檳榔花意象，側邊十字繡式裝飾帶建立視覺重心。",
+    "motifs": "花環、十字繡式裝飾",
+    "other": "花卉文化",
+    "note": "水器涉及信仰，本圖未採用；裝飾排列為設計提案，應再確認具體社群、花材與圖樣的使用脈絡。",
+    "sources": [
+      {
+        "label": "公視新聞｜西拉雅族相關報導",
+        "url": "https://news.pts.org.tw/article/820051"
+      },
+      {
+        "label": "聯合影音｜花環資料線索",
+        "url": "https://video.udn.com/news/1215824"
+      }
+    ],
+    "svg": "assets/svg/17-siraya.svg",
+    "png": "assets/png/17-siraya.png",
+    "colors": [
+      "#F8F4EA",
+      "#8E1B2B",
+      "#E8803A",
+      "#F3C13A",
+      "#2F6B3C"
+    ],
+    "status": "學生設計草案・待文化諮詢"
+  }
+]
