@@ -3,3 +3,6 @@
 
 /* Restore the original Island Twilight palette, retaining shared layout. */
 .site-header,.site-tools select,.site-header #menu-toggle{background:#101c29}.home-page .perspectives{background:#343a40}.site-footer{background:#e8eef3}.site-brand small{color:#b4c0cb}.flags-page .notice{background:#102a43}.flags-page .project{background:#e8eef3}
+
+/* Compact full-name wordmark: keep the emblem at its existing size. */
+.site-brand strong{font-size:20px;letter-spacing:1px}.site-brand small{font-size:9px;letter-spacing:1px}.site-brand>span{min-width:0}@media(max-width:1000px){.site-brand strong{font-size:18px}}@media(max-width:700px){.site-brand{flex:1;min-width:0}.site-brand strong{font-size:14px;letter-spacing:0;line-height:1.5}.site-brand small{font-size:7px;letter-spacing:.1px;line-height:1.5;max-width:190px}.site-tools{flex-shrink:0}.site-brand>span{max-width:190px}body[data-language=en] .site-brand strong{font-size:12px}}@media(max-width:380px){.site-brand strong{font-size:13px}}
