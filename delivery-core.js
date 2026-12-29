@@ -1,9 +1,9 @@
 (function(root){'use strict';
 const G=420,ORIGIN={x:140,y:350},PARCEL_HALF=19,FIT_ALLOWANCE=2;
 const rounds=[
- {requests:['water','notebook','kit'],legs:[{baseX:590,wind:0,amplitude:0,period:6,half:52},{baseX:850,wind:0,amplitude:0,period:6,half:52},{baseX:665,wind:0,amplitude:0,period:6,half:51}]},
- {requests:['kit','water','notebook'],legs:[{baseX:730,wind:-48,amplitude:28,period:6,half:49},{baseX:865,wind:42,amplitude:28,period:5.6,half:49},{baseX:625,wind:-65,amplitude:26,period:5.8,half:49}],gate:{x:440,y:285,half:60,type:'low'}},
- {requests:['notebook','kit','water'],legs:[{baseX:855,wind:65,amplitude:42,period:4.9,half:46},{baseX:655,wind:-82,amplitude:38,period:4.7,half:46},{baseX:805,wind:46,amplitude:45,period:4.5,half:45}],gate:{x:440,y:140,half:55,type:'high'}}
+ {legs:[{baseX:590,wind:0,amplitude:0,period:6,half:52},{baseX:850,wind:0,amplitude:0,period:6,half:52},{baseX:665,wind:0,amplitude:0,period:6,half:51}]},
+ {legs:[{baseX:730,wind:-48,amplitude:28,period:6,half:49},{baseX:865,wind:42,amplitude:28,period:5.6,half:49},{baseX:625,wind:-65,amplitude:26,period:5.8,half:49}],gate:{x:440,y:285,half:60,type:'low'}},
+ {legs:[{baseX:855,wind:65,amplitude:42,period:4.9,half:46},{baseX:655,wind:-82,amplitude:38,period:4.7,half:46},{baseX:805,wind:46,amplitude:45,period:4.5,half:45}],gate:{x:440,y:140,half:55,type:'high'}}
 ];
 const setup=(round,leg)=>({...rounds[round],...rounds[round].legs[Math.min(leg,2)],round,leg});
 function position(angle,power,wind,t){const a=angle*Math.PI/180,v=220+power*5.3;return{x:ORIGIN.x+v*Math.cos(a)*t+wind*t*t/2,y:ORIGIN.y-v*Math.sin(a)*t+G*t*t/2,vy:-v*Math.sin(a)+G*t}}
@@ -15,5 +15,9 @@ function advance(shot,dt,config,worldTime){const a=position(shot.angle,shot.powe
  const contact=catchContact(a,b,config,worldTime,dt,shot.t);if(contact)return{...b,...contact,result:'caught',t:shot.t+dt*contact.f};
  if(a.y<=340&&b.y>=340&&b.vy>0){const f=(340-a.y)/(b.y-a.y),goal=target(config,worldTime+dt*f),x=a.x+(b.x-a.x)*f;if(Math.abs(x-goal.x)<=goal.half+parcelExtent(shot.t+dt*f))return{...b,x,y:340,t:shot.t+dt*f,result:'returned',reason:'rim'}}
  const end=b.y>440||b.x>1040||b.x<-40||shot.t+dt>7;return{...b,t:shot.t+dt,result:end?'returned':'flying',reason:end?'miss':undefined}}
-const api={G,ORIGIN,rounds,setup,position,target,advance,catchContact,parcelExtent,parcelRotation,PARCEL_HALF,FIT_ALLOWANCE};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.P158DeliveryCore=api;
+const MAX_SUPPLIES=10,GOAL=3;
+const newSession=()=>({attempts:0,delivered:0,pending:false,status:'playing',history:[]});
+function beginDelivery(s){if(s.status!=='playing'||s.pending||s.attempts>=MAX_SUPPLIES)return s;return{...s,attempts:s.attempts+1,pending:true}}
+function finishDelivery(s,caught){if(!s.pending)return s;const delivered=s.delivered+(caught?1:0);return{...s,delivered,pending:false,status:delivered>=GOAL?'won':s.attempts>=MAX_SUPPLIES?'lost':'playing',history:[...s.history,caught?'caught':'broken']}}
+const api={G,ORIGIN,rounds,setup,position,target,advance,catchContact,parcelExtent,parcelRotation,PARCEL_HALF,FIT_ALLOWANCE,MAX_SUPPLIES,GOAL,newSession,beginDelivery,finishDelivery};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.P158DeliveryCore=api;
 })(globalThis);

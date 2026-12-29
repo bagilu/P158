@@ -1,36 +1,39 @@
 # P158 — Send a little kindness / 把心意送到
 
-Independent `delivery.html` experience linked from the homepage. Shared header/footer and approved site styles; scoped `delivery.css`, `delivery.js`, `delivery-core.js`. No database, tracking, audio or music. Current game scripts/styles use cache version 3.
+Standalone `delivery.html` linked from the homepage. Shared museum header/footer, with scoped `delivery.css`, `delivery.js`, `delivery-core.js`. Current asset cache version: 4. No database, tracking, sound or music.
+
+## Current rule: ten parcels, three successful deliveries
+
+There is one generic exchange-supply parcel and no item-type selection. Each launch consumes one of a single, game-wide stock of ten. Three successful deliveries win immediately. If all ten are used with fewer than three delivered, the game ends after the last parcel's result animation. The tenth parcel can still provide the third successful delivery. There is no refill between successful deliveries.
+
+`newSession`, `beginDelivery` and `finishDelivery` in the pure core enforce stock, pending-flight guards, outcome history and terminal state. Duplicate launch/landing callbacks do not spend or score twice. Stock is reserved at launch; outcome is recorded on landing. Success takes priority over exhaustion when the last parcel lands.
+
+Successful parcels settle behind the basket's front rim. Misses, rim strikes and failed delivery-window crossings visibly shatter into generic box fragments. No missed material is returned. Reduced motion uses static fragments; pause freezes the game and effects. People and animals remain unharmed.
+
+## Tasks and physics
+
+The three deliveries progress through direct aiming, a low delivery window, and a high window, while teams reverse sender/receiver roles. New games cycle among three preset routes drawn from the existing nine configurations. Distance, wind and opening change after successful catch animation; misses keep the same configuration so players can adjust. Periodic basket motion continues until paused. There is no intermediate stage/refill dialog.
+
+The prior strict collision balance is retained: the parcel must descend through the rim plane and its rotating footprint must fit in the opening, with a 2px numerical allowance. Rim/body grazing does not score. Basket width and the collision aperture share the same parameter. Window failures are resolved at the window with high/low feedback. The trajectory helper shows only the first 0.55 seconds.
+
+SVG wind streams retain direction and magnitude cues, supplementing sidebar arrow/force text. Values are illustrative game units, not weather measurements. Reduced motion fixes basket positions and wind marks while retaining flight interaction.
+
+## Layout
+
+Desktop: all persistent information is in the left sidebar — partners, request, stock ledger, score, wind, task conditions, status, pause/restart and scenario notes. The right column contains the large title immediately followed by the SVG game scene. Angle, power and the launch button occupy one horizontal row directly beneath the scene. No metric/request cards interrupt the title-to-scene sequence.
+
+The sidebar scrolls independently on desktop. Mobile uses a collapsible mission panel with remaining/success counters in its summary; the aiming bar stays in a single row. Shared header, logo, homepage hero and unrelated games are unchanged.
 
 ## Scenario
 
-Two distinct, fictional exchange teams take turns supporting an activity. Team names do not imply actual representation, an aid relationship, resource scarcity, a historical event or traditional practice. Figures, houses and equipment are generic illustrations. Ordinary water, stationery and activity materials are requested before delivery; no ritual objects, foods or cultural taboos are assigned. Misses are safely recovered. Incorrect supplies are highlighted before launching, without consuming an attempt.
+The exchange teams are fictional and do not represent actual villages or entire peoples. Naming does not imply resource scarcity, history, traditional technique or an actual aid relationship. Figures, houses and devices are generic illustrations, with no imitation of specific dress or rituals. The breakage effect concerns only game parcels.
 
-## Difficulty and fairness
+## Verification
 
-- Three stages, three requests each. `setup(stage, request)` selects a fixed configuration: destination distance, wind force, basket motion and aperture.
-- Stage 1 uses three distinct stationary distances without wind. Stage 2 adds a low delivery window, alternating wind and moving baskets. Stage 3 adds a high window, stronger wind and smaller moving baskets.
-- The visible low/high windows make launch angle consequential. A parcel must fit through the displayed opening. Failing the window ends the shot at that window with high/low feedback, before reaching the basket.
-- Conditions update only after success (after the catch-settling animation), or an explicit stage/restart action. Misses retain the same configuration; moving baskets keep following their existing periodic path. Sliders retain their values, requiring re-aiming rather than silently adjusting for the player.
-- The trajectory helper shows only the first 0.55 seconds of flight. It does not show a complete solution.
-- First-shot defaults: 48 degrees, 42 percent power, calibrated for the first stationary delivery only. Unlimited safe retries remain available.
+`node tests/delivery-core.cjs` checks the existing precise collision/trajectory cases and reachability across 45 configuration/phase combinations. Stock tests cover early three-hit victory, exhaustion loss, duplicate callbacks and third success on the tenth parcel.
 
-## Collision and presentation
-
-The parcel centre must cross the basket opening downwards. Its rotating visual footprint (38px square) must fit within the opening, with only a 2px numerical allowance. Grazing the outside edge or overlapping the body below the rim does not score. A rim strike is identified and safely recovered at the rim rather than passing through the body first. Visible basket width scales with the same aperture parameter used in collision detection.
-
-Caught parcels follow the basket and ease behind the front rim, with a received label and small catch response. They do not enter the recovery animation. Task conditions remain frozen during this settling animation.
-
-SVG wind streams move in the actual force direction; speed, density and length reflect its magnitude. Persistent arrows and numeric force values supplement motion. Values are illustrative game units, not measured weather data. Pausing freezes the streams and basket; reduced motion uses static wind marks and stationary baskets, while retaining essential flight interaction.
-
-## Controls and validation
-
-Angle/power sliders, requested-supply buttons, trajectory toggle, launch, pause and restart. Scene keyboard: up/down angle, left/right power, Space/Enter launch. Blur/tab hiding auto-pauses. Chinese, English and Japanese use the shared language selector.
-
-Run `node tests/delivery-core.cjs`. Checks include full-fit acceptance, rejection of rim grazing/lower-body/upward contact, timestep consistency, rim/window feedback and reachability across 45 request/phase combinations. A sampled integer grid of 25–75 degrees and 20–95 percent power has no single angle or power that solves all nine initial-phase requests. Reachable pairs exist for every request; the first request does not accept most random inputs.
-
-`node tests/delivery-dom.cjs` requires development-only `linkedom` (`npm install --no-save --package-lock=false linkedom`). Checks all nine deliveries, stable retry conditions, condition updates after success, short trajectory, window visibility, directional wind, pause/reduced motion, supply prechecks, three languages and restart. SVG scene output was inspected. Full browser/device testing remains a separate review.
+`node tests/delivery-dom.cjs` requires development-only `linkedom` (`npm install --no-save --package-lock=false linkedom`). It checks sidebar placement, title/scene/control order, one parcel type, visible fragments and pause, seven losses then three catches (last-shot victory), ten misses (loss), early victory, three languages, inventory reset, team selection and mobile-panel state. Full browser/device layout testing is a separate review.
 
 ## Deferred puzzle revision
 
-The user requested confetti on puzzle success, and negative overtime with gentle warning instead of blocking. Those changes remain deferred; this delivery-game update does not modify the puzzle.
+The user requested confetti on puzzle success and nonblocking negative overtime with a gentle warning. Those changes remain deferred and are not included here.
