@@ -38,6 +38,6 @@ Desktop information remains in the left scrolling sidebar, now including the sin
 
 `node tests/delivery-dom.cjs` requires development-only `linkedom` (`npm install --no-save --package-lock=false linkedom`). It checks one selector, recipient diversity, sidebar score/timer placement, untimed ready screen, start/pause/frozen result time, last-shot win, score breakdown, partial rescue points, all-miss zero, three languages and resets. SVG scene output was inspected. Full browser/device review remains separate from these checks.
 
-## Deferred puzzle work
+## Puzzle follow-up
 
-Puzzle confetti and negative nonblocking overtime remain deferred; no puzzle files are changed here.
+The later puzzle update implements success confetti and negative nonblocking overtime with a slow reminder and reduced-motion support. See PUZZLE-NOTES.md. Rescue game runtime is unchanged.
