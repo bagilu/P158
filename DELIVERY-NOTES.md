@@ -1,39 +1,43 @@
-# P158 — Send a little kindness / 把心意送到
+# P158 — Rescue supply challenge / 把心意送到
 
-Standalone `delivery.html` linked from the homepage. Shared museum header/footer, with scoped `delivery.css`, `delivery.js`, `delivery-core.js`. Current asset cache version: 4. No database, tracking, sound or music.
+Standalone `delivery.html`, linked from the homepage. Shared museum header/footer and scoped game files. Asset cache version 5. No database, tracking, audio, music or leaderboard.
 
-## Current rule: ten parcels, three successful deliveries
+## Roles and portrayal
 
-There is one generic exchange-supply parcel and no item-type selection. Each launch consumes one of a single, game-wide stock of ten. Three successful deliveries win immediately. If all ten are used with fewer than three delivered, the game ends after the last parcel's result animation. The tenth parcel can still provide the third successful delivery. There is no refill between successful deliveries.
+One player choice: a fictional Indigenous rescue team (e.g. 阿美族救難隊 / Amis Rescue Team). The selected team remains the sender for the entire game. The right side is an international receiving point with three generic people of different skin tones; appearance is not labelled with race categories or used by the mechanics/scoring. The rescue figure has neutral high-visibility clothing and a helmet, with no real organisation emblem or imitation of specific traditional dress.
 
-`newSession`, `beginDelivery` and `finishDelivery` in the pure core enforce stock, pending-flight guards, outcome history and terminal state. Duplicate launch/landing callbacks do not spend or score twice. Stock is reserved at launch; outcome is recorded on landing. Success takes priority over exhaustion when the last parcel lands.
+This is a fictional international rescue exercise, not a record of an actual rescue, historical event or representative organisation. Figures, houses and supplies are generic illustrations. No people or animals are harmed.
 
-Successful parcels settle behind the basket's front rim. Misses, rim strikes and failed delivery-window crossings visibly shatter into generic box fragments. No missed material is returned. Reduced motion uses static fragments; pause freezes the game and effects. People and animals remain unharmed.
+## Ten supplies, three deliveries, and time
 
-## Tasks and physics
+One generic parcel, ten available for the whole game, and three successful deliveries to win. Exhausting ten with fewer than three ends the game. A third successful delivery on the tenth parcel wins. Misses visibly break; no recovery/refill. Duplicate launch/landing callbacks cannot consume or score twice.
 
-The three deliveries progress through direct aiming, a low delivery window, and a high window, while teams reverse sender/receiver roles. New games cycle among three preset routes drawn from the existing nine configurations. Distance, wind and opening change after successful catch animation; misses keep the same configuration so players can adjust. Periodic basket motion continues until paused. There is no intermediate stage/refill dialog.
+The initial ready screen has a Start rescue action. Timing begins only when starting, not during reading or team selection. ActiveClock uses a monotonic clock, excludes manual/automatic pause and tab hiding, and stops on the final landing result before decorative animation. Restart/team selection resets to a stopped ready state. The sidebar shows active time and current score; terminal results freeze and show a full breakdown.
 
-The prior strict collision balance is retained: the parcel must descend through the rim plane and its rotating footprint must fit in the opening, with a 2px numerical allowance. Rim/body grazing does not score. Basket width and the collision aperture share the same parameter. Window failures are resolved at the window with high/low feedback. The trajectory helper shows only the first 0.55 seconds.
+## Scoring
 
-SVG wind streams retain direction and magnitude cues, supplementing sidebar arrow/force text. Values are illustrative game units, not weather measurements. Reduced motion fixes basket positions and wind marks while retaining flight interaction.
+The pure `score(session, elapsedMs)` function returns:
 
-## Layout
+- Delivery points: 3,000 per successful parcel.
+- Completion bonus: 6,000 for all three deliveries.
+- Time bonus: `floor(1500 * (delivered / 3) / (1 + activeSeconds / 90))`.
+- Breakage penalty: `40 * broken * (broken + 1) / 2` (first −40, second −80, etc.).
+- Total: the sum above, with a minimum of zero.
 
-Desktop: all persistent information is in the left sidebar — partners, request, stock ledger, score, wind, task conditions, status, pause/restart and scenario notes. The right column contains the large title immediately followed by the SVG game scene. Angle, power and the launch button occupy one horizontal row directly beneath the scene. No metric/request cards interrupt the title-to-scene sequence.
+Zero deliveries get no speed bonus. At 90 active seconds, one delivered/nine broken scores 1,450; two delivered/eight broken scores 5,060; three delivered/seven broken scores 14,630. Completing all three strongly outweighs speed alone; partial rescue still retains meaningful points. Team identity does not enter the scoring formula. Changing the selected rescue team resets the game without advancing the route preset.
 
-The sidebar scrolls independently on desktop. Mobile uses a collapsible mission panel with remaining/success counters in its summary; the aiming bar stays in a single row. Shared header, logo, homepage hero and unrelated games are unchanged.
+## Gameplay and layout retained
 
-## Scenario
+Direct, low-window and high-window targets, varying distances and wind, and moving baskets remain. Routes cycle among the existing presets on a new game. Conditions change after a successful catch animation; misses retain the same configuration. Strict descending full-footprint fit in the basket opening is unchanged, with a 2px allowance. Rim/window failures resolve at the obstacle and shatter. The trajectory shows only the first 0.55 seconds.
 
-The exchange teams are fictional and do not represent actual villages or entire peoples. Naming does not imply resource scarcity, history, traditional technique or an actual aid relationship. Figures, houses and devices are generic illustrations, with no imitation of specific dress or rituals. The breakage effect concerns only game parcels.
+Desktop information remains in the left scrolling sidebar, now including the single rescue selector, timer, score and scoring rules. The right column remains title → SVG scene → one horizontal angle/power/launch bar. Mobile has a collapsible mission panel with stock/delivery counters. Dynamic wind, reduced-motion options, keyboard controls, pause, three languages and safe fragment effects remain.
 
-## Verification
+## Validation
 
-`node tests/delivery-core.cjs` checks the existing precise collision/trajectory cases and reachability across 45 configuration/phase combinations. Stock tests cover early three-hit victory, exhaustion loss, duplicate callbacks and third success on the tenth parcel.
+`node tests/delivery-core.cjs` covers trajectory/collision reachability, ten-supply state boundaries, last-shot victory, duplicate-event guards, delivery-heavy/partial scoring, time bonus, increasing damage penalties, zero floor and active-clock pause/reset.
 
-`node tests/delivery-dom.cjs` requires development-only `linkedom` (`npm install --no-save --package-lock=false linkedom`). It checks sidebar placement, title/scene/control order, one parcel type, visible fragments and pause, seven losses then three catches (last-shot victory), ten misses (loss), early victory, three languages, inventory reset, team selection and mobile-panel state. Full browser/device layout testing is a separate review.
+`node tests/delivery-dom.cjs` requires development-only `linkedom` (`npm install --no-save --package-lock=false linkedom`). It checks one selector, recipient diversity, sidebar score/timer placement, untimed ready screen, start/pause/frozen result time, last-shot win, score breakdown, partial rescue points, all-miss zero, three languages and resets. SVG scene output was inspected. Full browser/device review remains separate from these checks.
 
-## Deferred puzzle revision
+## Deferred puzzle work
 
-The user requested confetti on puzzle success and nonblocking negative overtime with a gentle warning. Those changes remain deferred and are not included here.
+Puzzle confetti and negative nonblocking overtime remain deferred; no puzzle files are changed here.
