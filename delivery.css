@@ -4,3 +4,5 @@
 
 /* Requested supplies are checked before launch; caught parcels settle behind the front rim. */
 .supply-options button.is-requested{border:2px solid #527c67}.supply-options button.is-requested[aria-pressed=true]{background:#e0eee3;color:#244e37}#wind-streams,#wind-hud{pointer-events:none}
+
+.delivery-request #condition-text{font-size:15px;margin-top:5px;color:#375b51}#delivery-gate{pointer-events:none}

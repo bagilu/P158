@@ -1,37 +1,36 @@
 # P158 — Send a little kindness / 把心意送到
 
-Independent `delivery.html` experience, linked from the homepage Interactive learning cards. Shares the approved header/footer and site styles. New files: `delivery.css`, `delivery.js`, `delivery-core.js`. No database, tracking, audio or music.
+Independent `delivery.html` experience linked from the homepage. Shared header/footer and approved site styles; scoped `delivery.css`, `delivery.js`, `delivery-core.js`. No database, tracking, audio or music. Current game scripts/styles use cache version 3.
 
-## Scenario and portrayal
+## Scenario
 
-Players choose two distinct fictional exchange teams using the same 17 people names discussed in the project. No claim is made that these are actual representatives, that a people lacks resources, or that the scenario records a historical event or traditional technique. Teams reverse sender/receiver roles after stage one; both give and receive. Stage three returns to the first sender to finish the joint activity.
+Two distinct, fictional exchange teams take turns supporting an activity. Team names do not imply actual representation, an aid relationship, resource scarcity, a historical event or traditional practice. Figures, houses and equipment are generic illustrations. Ordinary water, stationery and activity materials are requested before delivery; no ritual objects, foods or cultural taboos are assigned. Misses are safely recovered. Incorrect supplies are highlighted before launching, without consuming an attempt.
 
-Ordinary water, stationery and activity materials are requested before delivery. No ritual objects or food traditions are assigned. The neutral vector figures, houses and delivery apparatus do not imitate specific clothing, architecture or rituals. No people or animals are targets. Missed supplies return via a recovery animation. Wrong supplies are flagged before launch and do not consume an attempt.
+## Difficulty and fairness
 
-## Mechanics
+- Three stages, three requests each. `setup(stage, request)` selects a fixed configuration: destination distance, wind force, basket motion and aperture.
+- Stage 1 uses three distinct stationary distances without wind. Stage 2 adds a low delivery window, alternating wind and moving baskets. Stage 3 adds a high window, stronger wind and smaller moving baskets.
+- The visible low/high windows make launch angle consequential. A parcel must fit through the displayed opening. Failing the window ends the shot at that window with high/low feedback, before reaching the basket.
+- Conditions update only after success (after the catch-settling animation), or an explicit stage/restart action. Misses retain the same configuration; moving baskets keep following their existing periodic path. Sliders retain their values, requiring re-aiming rather than silently adjusting for the player.
+- The trajectory helper shows only the first 0.55 seconds of flight. It does not show a complete solution.
+- First-shot defaults: 48 degrees, 42 percent power, calibrated for the first stationary delivery only. Unlimited safe retries remain available.
 
-- Angle 25–75 degrees, power 20–95 percent. Slider, button and keyboard controls. Mobile launch scrolls the scene into view.
-- Stage 1: stationary basket, no wind. Stage 2: headwind and a moving basket. Stage 3: tailwind and a wider moving range. Three distinct requests per stage, nine successful deliveries in total.
-- Swept parcel-area collision across the visible rim band on downward flight. A 27px visual parcel half-extent and minimum 8px overlap are used, rather than a centre-only test. The displayed trajectory is the flight path, not a guarantee against target movement. Physics units are illustrative, not geographic measurements.
-- The supplied first-shot defaults are calibrated to succeed at the stationary basket. Unlimited safe retries and optional trajectory guide support learning.
-- Fixed short simulation steps, elapsed frame time capped after stalls, automatic pause on blur or tab hiding. Pausing freezes both parcel and basket. Restart and team changes reset the scenario.
-- Reduced-motion preference keeps the basket stationary and removes decorative confetti. Motion needed for projectile interaction remains.
-- Chinese, English and Japanese labels use the shared site language control. No claim is made that community terminology has been formally reviewed.
+## Collision and presentation
 
-## Verification
+The parcel centre must cross the basket opening downwards. Its rotating visual footprint (38px square) must fit within the opening, with only a 2px numerical allowance. Grazing the outside edge or overlapping the body below the rim does not score. A rim strike is identified and safely recovered at the rim rather than passing through the body first. Visible basket width scales with the same aperture parameter used in collision detection.
 
-`node tests/delivery-core.cjs`: initial hit, safe misses, swept collision with several timesteps, wind direction and attainable targets across all stages and several phases.
+Caught parcels follow the basket and ease behind the front rim, with a received label and small catch response. They do not enter the recovery animation. Task conditions remain frozen during this settling animation.
 
-`node tests/delivery-dom.cjs`: requires development-only `linkedom` (install with `npm install --no-save --package-lock=false linkedom`). Tests visible SVG parcel state, pre-launch resource validation, pause, nine successful deliveries across all stages, three languages, restart and distinct-team selection. SVG scene output was inspected. Full browser screenshots and device testing were not available in the execution environment.
+SVG wind streams move in the actual force direction; speed, density and length reflect its magnitude. Persistent arrows and numeric force values supplement motion. Values are illustrative game units, not measured weather data. Pausing freezes the streams and basket; reduced motion uses static wind marks and stationary baskets, while retaining essential flight interaction.
 
-## Deferred puzzle updates (not included in this change)
+## Controls and validation
 
-The user requested these for a later puzzle revision: confetti on success; countdown continues below zero without stopping play, with a gentle warning that respects reduced-motion preferences. Existing puzzle behaviour remains unchanged in this delivery-game commit.
+Angle/power sliders, requested-supply buttons, trajectory toggle, launch, pause and restart. Scene keyboard: up/down angle, left/right power, Space/Enter launch. Blur/tab hiding auto-pauses. Chinese, English and Japanese use the shared language selector.
 
-## Wind and catch feedback revision
+Run `node tests/delivery-core.cjs`. Checks include full-fit acceptance, rejection of rim grazing/lower-body/upward contact, timestep consistency, rim/window feedback and reachability across 45 request/phase combinations. A sampled integer grid of 25–75 degrees and 20–95 percent power has no single angle or power that solves all nine initial-phase requests. Reachable pairs exist for every request; the first request does not accept most random inputs.
 
-- SVG wind streams move in the force direction. Speed, density and length increase with force magnitude. A persistent arrow and game-force value supplement the animation; these are illustrative units, not measured wind speeds. Calm stages show no streams. Pausing freezes them; reduced-motion preference uses static streams.
-- A swept overlap test checks the parcel footprint against the whole visible rim band, with edge assistance and a clear-miss boundary. Ascending passes do not count.
-- On a successful catch the parcel follows the moving basket, eases down behind its front rim and shrinks into it. The basket gives a small catch response and a received label. Successful supplies never enter the recovery animation.
-- Requested supplies are highlighted. A mismatched selection disables launch and explains what to choose before throwing, avoiding a physically successful catch appearing to bounce back for a resource mismatch.
-- Added regression tests for rim grazing, clear misses, fast crossings, lower-rim overlap, directional wind, pause and reduced-motion behaviour, plus completion of all three stages.
+`node tests/delivery-dom.cjs` requires development-only `linkedom` (`npm install --no-save --package-lock=false linkedom`). Checks all nine deliveries, stable retry conditions, condition updates after success, short trajectory, window visibility, directional wind, pause/reduced motion, supply prechecks, three languages and restart. SVG scene output was inspected. Full browser/device testing remains a separate review.
+
+## Deferred puzzle revision
+
+The user requested confetti on puzzle success, and negative overtime with gentle warning instead of blocking. Those changes remain deferred; this delivery-game update does not modify the puzzle.
